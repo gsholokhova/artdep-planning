@@ -2022,7 +2022,9 @@ $('clarifyBack').onclick=()=>{closeClarify();editProject(null);};
 setupWorkspace10();
 /* HUMAN Planning 2.0 — protected staging connection.
    Never uses the old production endpoint. Server is explicitly bound to a test copy. */
-const PRODUCTION_ENDPOINT='https://script.google.com/macros/s/AKfycbxYgTcVEAM_Myk78-8g6Rg9rzQSjVXKUVQkWU8c6eutcdQRIh4EAKLBfHK_bTuEaAo/exec'; // Fill with the NEW production deployment URL, never a key.
+const PRODUCTION_ENDPOINT='https://script.google.com/macros/s/AKfycbxYgTcVEAM_Myk78-8g6Rg9rzQSjVXKUVQkWU8c6eutcdQRIh4EAKLBfHK_bTuEaAo/exec';
+// Public shared access: this key is visible to all visitors.
+const PUBLIC_ACCESS_KEY='96c523a3-8f70-4805-a978-2c0cd90a47d5af53afdb-679b-48bd-b4eb-6374d05b443e';
 const STAGING_CONFIG='human-planning-production-connection-v1';
 const STAGING_PENDING='human-planning-production-pending-v1';
 const starterCatalog=JSON.parse(JSON.stringify(catalog));
@@ -2080,7 +2082,7 @@ function showConnectionForm(existing){
  d.querySelector('form').onsubmit=async e=>{e.preventDefault();const value=d.querySelector('#stagingUrl').value.trim(),key=d.querySelector('#stagingKey').value.trim();if(!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(value)||!key){d.querySelector('#stagingConnectError').textContent='Проверь URL и ключ';return;}stagingConfig={url:value,key};safeStore(STAGING_CONFIG,stagingConfig);stagingReady=false;stagingBase=null;stagingFlight=null;d.close();await loadStaging({allowInit:false});};d.showModal();d.querySelector('#stagingKey').focus();}
 
 const ribbon=document.createElement('button');ribbon.id='stagingStatus';ribbon.type='button';ribbon.className='staging-status';ribbon.textContent='Подключить HUMAN Planning';ribbon.title='Настройки рабочего подключения и сохранения';ribbon.onclick=configureStaging;document.querySelector('.topbar').after(ribbon);const topStatus=$('statusPill');topStatus.style.cursor='pointer';topStatus.setAttribute('role','button');topStatus.tabIndex=0;topStatus.onclick=configureStaging;topStatus.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();configureStaging();}};
-apiLoad=async function(){await loadLocal();seedInternal();stagingConfig=readStored(STAGING_CONFIG);if(stagingConfig){await loadStaging();}else {stagingStatus('Подключи рабочую базу','pending');showConnectionForm(null);}};
+apiLoad=async function(){await loadLocal();seedInternal();stagingConfig={url:PRODUCTION_ENDPOINT,key:PUBLIC_ACCESS_KEY};safeStore(STAGING_CONFIG,stagingConfig);await loadStaging();};
 // Existing refresh listener invokes this function; never call production.
 readProduction=async function(){if(!stagingConfig){await configureStaging();return false;}if(readStored(STAGING_PENDING)){toast('Есть несохранённые изменения: сначала отправьте их или сохраните черновик');return false;}await loadStaging();return true;};
 window.addEventListener('online',()=>{if(!stagingBlocked)flushStaging();});
